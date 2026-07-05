@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hello-ms-agent"
+version = "0.1.0"
+description = "Financial document chat agent with RAG over bank statements"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "agent-framework>=1.10.0",
+    "agent-framework-openai>=1.10.0",
+    "chromadb==1.5.9",
+    "docling>=2.110.0",
+    "huggingface-hub>=1.22.0",
+    "python-dotenv>=1.2.2",
+    "sentence-transformers>=3.0.0",
+    "transformers>=5.0",
+    # PyTorch 2.12.x fails to load c10.dll on Windows (WinError 1114); pin until fixed upstream.
+    "torch==2.8.0",
+    "torchvision==0.23.0",
+]
+
+[project.scripts]
+hello-ms-agent = "hello_ms_agent.main:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.9",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hello_ms_agent"]
+
+[tool.uv]
+override-dependencies = [
+    # Keep docling and chromadb on compatible huggingface stack.
+    "transformers>=5.0",
+    "tokenizers>=0.22.0,<=0.23.0",
+    "huggingface-hub>=1.22.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["hello_ms_agent"]
